@@ -272,7 +272,7 @@ When `show_collision_gizmos` is enabled:
 
 ## Requirements
 
-- Zig 0.15.2+
+- Zig 0.17.1+
 - LaBelle CLI v1.13.0+ (SystemRegistry support)
 - A real ECS backend (`.ecs = .zig_ecs` in project.labelle)
 

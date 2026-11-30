@@ -2,7 +2,7 @@
     .fingerprint = 0x7303f0090a923640,
     .name = .labelle_box2d,
     .version = "0.6.0",
-    .minimum_zig_version = "0.16.0",
+    .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .box2d_c = .{
             .url = "git+https://github.com/labelle-toolkit/box2d.git?ref=v3.1.1-zig#4e0953696a94081344ae12da037c38742dbd326a",
@@ -31,6 +31,13 @@
             .url = "git+https://github.com/emscripten-core/emsdk#4.0.9",
             .hash = "N-V-__8AAJl1DwBezhYo_VE6f53mPVm00R-Fk28NPW7P14EQ",
             .lazy = true,
+        },
+        // `@cImport` is gone in Zig 0.17: `box2d/box2d.h` is translated to
+        // the `box2d_c` module by the translate-c package (build.zig).
+        // Same pin as labelle-bgfx and labelle-audio.
+        .translate_c = .{
+            .url = "git+https://codeberg.org/ziglang/translate-c?ref=zig-0.17.x#cfac21f3199b2b02ce3fd7db652aa456421fe4ab",
+            .hash = "translate_c-2.0.2-Q_BUWvBNBwDnyehSiuAJmdFcMYHYGA-Jc3KiYdrV2Dqx",
         },
     },
     .paths = .{

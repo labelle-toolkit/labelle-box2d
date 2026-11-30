@@ -20,9 +20,9 @@
 const core = @import("labelle-core");
 const Position = core.Position;
 
-pub const b2 = @cImport({
-    @cInclude("box2d/box2d.h");
-});
+/// The box2d C API (`box2d/box2d.h`), translated by the build (the
+/// `box2d_c` module in build.zig). Before Zig 0.17 this was an `@cImport`.
+pub const b2 = @import("box2d_c");
 
 // ── ECS Components (auto-discovered by ComponentRegistryWithPlugins) ──
 
@@ -1047,25 +1047,25 @@ inline fn emitGameEvent(game: anytype, comptime tag: []const u8, payload: anytyp
     // iterates the *target* variant's fields, so a typo'd payload field
     // (`.visitor_entiy = …`) would otherwise be silently dropped — and
     // a defaulted target field would mask the loss entirely.
-    inline for (comptime std.meta.fields(@TypeOf(payload))) |pf| {
-        if (comptime !@hasField(Payload_t, pf.name)) {
-            @compileError("emitGameEvent: unknown payload field '" ++ pf.name ++ "' for variant '" ++ tag ++ "'");
+    inline for (comptime @typeInfo(@TypeOf(payload)).@"struct".field_names) |pf_name| {
+        if (comptime !@hasField(Payload_t, pf_name)) {
+            @compileError("emitGameEvent: unknown payload field '" ++ pf_name ++ "' for variant '" ++ tag ++ "'");
         }
     }
-    const fields = comptime std.meta.fields(Payload_t);
-    inline for (fields) |f| {
-        if (comptime @hasField(@TypeOf(payload), f.name)) {
-            const src_val = @field(payload, f.name);
+    const info = comptime @typeInfo(Payload_t).@"struct";
+    inline for (info.field_names, info.field_types, info.field_attrs) |f_name, F, f_attrs| {
+        if (comptime @hasField(@TypeOf(payload), f_name)) {
+            const src_val = @field(payload, f_name);
             const SrcT = @TypeOf(src_val);
-            if (comptime @typeInfo(f.type) == .int and @typeInfo(SrcT) == .int) {
-                @field(typed, f.name) = @intCast(src_val);
+            if (comptime @typeInfo(F) == .int and @typeInfo(SrcT) == .int) {
+                @field(typed, f_name) = @intCast(src_val);
             } else {
-                @field(typed, f.name) = src_val;
+                @field(typed, f_name) = src_val;
             }
-        } else if (comptime f.default_value_ptr != null) {
-            @field(typed, f.name) = @as(*const f.type, @ptrCast(@alignCast(f.default_value_ptr.?))).*;
+        } else if (comptime f_attrs.defaultValue(F)) |default| {
+            @field(typed, f_name) = default;
         } else {
-            @compileError("emitGameEvent: missing field '" ++ f.name ++ "' for variant '" ++ tag ++ "'");
+            @compileError("emitGameEvent: missing field '" ++ f_name ++ "' for variant '" ++ tag ++ "'");
         }
     }
     game.emit(@unionInit(GameEvents, tag, typed));
@@ -1319,11 +1319,11 @@ test "FlowNodes block declares the expected verbs" {
         }
         const ImplFn = @TypeOf(Node.impl);
         const fn_info = @typeInfo(ImplFn).@"fn";
-        if (fn_info.params.len < 1) {
+        if (fn_info.param_types.len < 1) {
             @compileError("FlowNodes." ++ name ++ "'s impl must take `game: anytype` first");
         }
-        // First param must be `anytype` — i.e. `params[0].type == null`.
-        if (fn_info.params[0].type != null) {
+        // First param must be `anytype` — i.e. `param_types[0] == null`.
+        if (fn_info.param_types[0] != null) {
             @compileError("FlowNodes." ++ name ++ "'s first impl param must be `game: anytype`");
         }
     }
