@@ -42,6 +42,7 @@
     },
     .paths = .{
         "build.zig",
+        "emsdk_source.zig",
         "build.zig.zon",
         "src",
         "README.md",

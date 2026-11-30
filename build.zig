@@ -1,5 +1,6 @@
 const std = @import("std");
 const builtin = @import("builtin");
+const emsdk_source = @import("emsdk_source.zig");
 // C header -> Zig bindings. Zig 0.17 removed `@cImport`; translate-c is the
 // `translate_c` package now (Aro-based), driven from the build graph.
 const Translator = @import("translate_c").Translator;
@@ -122,6 +123,19 @@ pub fn build(b: *std.Build) void {
     const tests = b.addTest(.{ .root_module = mod });
     const test_step = b.step("test", "Run unit tests");
     test_step.dependOn(&b.addRunArtifact(tests).step);
+
+    // The emsdk-source decision (which emscripten a wasm build compiles
+    // against) is std-only and pure: run its tests on the host. Only when
+    // this package is the root — a consumer's `test` step is not ours.
+    if (b.isRoot()) {
+        const emsdk_source_tests = b.addTest(.{
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("emsdk_source.zig"),
+                .target = b.graph.host,
+            }),
+        });
+        test_step.dependOn(&b.addRunArtifact(emsdk_source_tests).step);
+    }
 }
 
 /// An environment variable read at configure time. The environment is not
@@ -141,14 +155,45 @@ fn configureExists(b: *std.Build, path: []const u8) bool {
     return true;
 }
 
-/// The emscripten libc include dir for a wasm32-emscripten build: the
-/// sysroot of the lazily fetched emsdk package, populated by the backend's
-/// emsdk install (the same package, deduplicated by hash). Null on the
-/// configure pass before the package is fetched (the build runner fetches
-/// it and runs build() again).
+/// The emscripten libc include dir for a wasm32-emscripten build.
+///
+/// Source (emsdk_source.zig, the rule labelle-bgfx, labelle-imgui and
+/// labelle-audio use): a valid `EMSDK` (`upstream/emscripten/emcc` +
+/// `.emscripten`, as labelle-web's provider exports it) supplies the
+/// sysroot, under `EM_CACHE` when set, filled at configure time when cold;
+/// the emsdk package is then not fetched at all (labelle-assembler#823).
+/// Otherwise `dependencyLazy` fetches the package on first use, as before;
+/// its sysroot is populated by the backend's emsdk install (the same
+/// package, deduplicated by hash). Null on the configure pass before the
+/// package is fetched (the build runner fetches it and runs build() again).
 fn emscriptenSysroot(b: *std.Build) ?std.Build.LazyPath {
-    const emsdk = b.dependencyLazy("emsdk", .{}) catch return null;
-    return emsdk.path("upstream/emscripten/cache/sysroot/include");
+    const BuildFs = struct {
+        b: *std.Build,
+        pub fn exists(self: @This(), path: []const u8) bool {
+            self.b.graph.poisonCache();
+            std.Io.Dir.cwd().access(self.b.graph.io, path, .{}) catch |err| switch (err) {
+                error.FileNotFound => return false,
+                // Anything else (permissions, I/O) is not "missing": report it
+                // rather than silently falling back to the package.
+                else => std.debug.panic("emsdk: cannot check EMSDK path '{s}': {s}", .{ path, @errorName(err) }),
+            };
+            return true;
+        }
+    };
+    const source = emsdk_source.resolve(b.allocator, configureEnv(b, "EMSDK"), .{
+        .emcc_name = emsdk_source.emccName(builtin.target.os.tag),
+        .em_cache = configureEnv(b, "EM_CACHE"),
+    }, BuildFs{ .b = b });
+    switch (source) {
+        .external => |ext| {
+            emsdk_source.ensureSysroot(b, ext);
+            return b.graph.cwdRelativePath(ext.sysroot);
+        },
+        .package => {
+            const emsdk = b.dependencyLazy("emsdk", .{}) catch return null;
+            return emsdk.path("upstream/emscripten/cache/sysroot/include");
+        },
+    }
 }
 
 const AndroidNdk = struct {
