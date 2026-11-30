@@ -24,7 +24,7 @@ jobs:
 
       - uses: mlugg/setup-zig@v2
         with:
-          version: 0.16.0
+          version: 0.17.1
 
       # The `box2d_c` package-dep is fetched from a fork of
       # erincatto/box2d pinned in `build.zig.zon`; Zig handles the
