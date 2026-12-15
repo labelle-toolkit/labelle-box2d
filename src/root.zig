@@ -6,7 +6,7 @@
 //!
 //! Features:
 //!   - RigidBody + Collider components → auto Box2D body creation
-//!   - Control component (PhysicsControl) — script-driven bodies:
+//!   - Control component (PhysicsControl) — game-logic-driven bodies:
 //!     move_x velocity + grounded-gated one-shot jump, applied pre-step
 //!   - Touching component (polling collision state)
 //!   - Collision/sensor events (box2d__collision_begin/end/hit, box2d__sensor_enter/exit)
@@ -449,10 +449,10 @@ pub const PhysicsBody = struct {
     _anchor_y: f32 = 0,
 };
 
-/// Script-facing movement intent — a reusable control seam so game logic
-/// in ANY language (Ruby/Lua/TS/…) can drive a body WITHOUT calling into
-/// Box2D directly. A script writes this component each tick through the
-/// ordinary component-set path; `applyControls` reads it before the world
+/// Movement intent — a reusable control seam so game logic can drive a
+/// body WITHOUT calling into Box2D directly. Game code writes this
+/// component each tick through the ordinary component-set path;
+/// `applyControls` reads it before the world
 /// step and translates it into body velocity. Horizontal is
 /// velocity-controlled (crisp platformer feel — no sliding); jump is a
 /// one-shot edge the system consumes so a single-frame write jumps once.
@@ -465,7 +465,7 @@ pub const PhysicsControl = struct {
     /// (0 = stop). Overrides the body's own horizontal velocity.
     move_x: f32 = 0,
     /// Request a jump. The system fires it only when grounded, then sets
-    /// it back to false — so a script can safely set it true for a frame.
+    /// it back to false — so game code can safely set it true for a frame.
     jump: bool = false,
     /// Upward velocity (pixels/s) applied on a grounded jump.
     jump_speed: f32 = 420,
@@ -963,7 +963,7 @@ fn syncNewBodies(game: anytype) void {
     }
 }
 
-/// Drive every body that carries a `PhysicsControl` from its script-set
+/// Drive every body that carries a `PhysicsControl` from its game-set
 /// intent, BEFORE the world step so the change integrates this frame.
 /// Horizontal velocity is set directly (crisp control); a requested jump
 /// fires only when grounded and is then consumed. No ShapeType handling

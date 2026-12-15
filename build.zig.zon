@@ -26,7 +26,7 @@
         // Zig does not ship libc headers for `wasm32-emscripten`, so
         // <math.h>/<stdlib.h>/etc. live only in emscripten's sysroot.
         // Lazy: only fetched when actually cross-compiling to wasm.
-        // Same version the rest of the toolkit pins (labelle-sokol).
+        // Same version the rest of the toolkit pins.
         .emsdk = .{
             .url = "git+https://github.com/emscripten-core/emsdk#4.0.9",
             .hash = "N-V-__8AAJl1DwBezhYo_VE6f53mPVm00R-Fk28NPW7P14EQ",

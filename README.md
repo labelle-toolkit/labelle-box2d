@@ -51,7 +51,7 @@ Or use prefabs:
 }
 ```
 
-No script needed for physics — the plugin's `Systems` handle everything automatically.
+No game code needed for physics — the plugin's `Systems` handle everything automatically.
 
 ## Components
 
@@ -61,7 +61,7 @@ No script needed for physics — the plugin's `Systems` handle everything automa
 | `Collider` | Shape, size, density, friction, restitution, filtering |
 | `Touching` | Auto-populated: entities currently in contact |
 | `Sensor` | Auto-populated: entities inside a trigger volume |
-| `Control` | Script-facing movement intent: `move_x` velocity + grounded one-shot `jump` |
+| `Control` | Game-logic movement intent: `move_x` velocity + grounded one-shot `jump` |
 
 All components are auto-discovered by the engine's `ComponentRegistryWithPlugins`.
 
@@ -96,18 +96,13 @@ g.ecs_backend.addComponent(player, box2d.PhysicsCollider{
 
 Segment/capsule geometry is authored relative to the body position, so the box/diamond `anchor` setting does not apply to them — but the shared `offset_x`/`offset_y` fields still do: the runtime adds them to every endpoint before conversion.
 
-### Script-driven bodies (Control)
+### Driving bodies from game logic (Control)
 
 `Control` (`PhysicsControl`) is the seam for driving a body from game
-logic in ANY language (Ruby/Lua/TS/…) without calling into Box2D
-directly: write the component each tick (e.g. via the scripting
-`component_set` path) and the physics tick translates it into body
+logic without calling into Box2D directly: a game system writes the
+component each tick (`move_x`, `jump`) through the ordinary
+component-set path, and the physics tick translates it into body
 velocity before the world step.
-
-```ruby
-# e.g. from a Ruby script — the only entity with Control is the player
-player.set("Control", move_x: 240.0, jump: pressed_jump)
-```
 
 - `move_x` (pixels/s) is applied as the body's horizontal velocity every
   tick — crisp platformer control, no sliding; vertical velocity is left

@@ -65,8 +65,7 @@ pub fn build(b: *std.Build) void {
     // box2d/math_functions.h). Those headers live in emscripten's SDK
     // sysroot. Plumb the sysroot include path into both the box2d C
     // library artifact (where the C sources compile) and the header
-    // translation — mirrors the iOS `ios_sdk_path` block above and
-    // labelle-sokol's emsdk fix. Gated strictly on `.emscripten` so
+    // translation — mirrors the iOS `ios_sdk_path` block above. Gated strictly on `.emscripten` so
     // desktop / iOS / Android builds are untouched.
     if (target.result.os.tag == .emscripten) {
         if (emscriptenSysroot(b)) |sysroot_include| {
