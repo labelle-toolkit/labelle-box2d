@@ -26,6 +26,9 @@ jobs:
         with:
           version: 0.17.1
 
+      - name: Check formatting
+        run: zig fmt --check build.zig build.zig.zon emsdk_source.zig src
+
       # The `box2d_c` package-dep is fetched from a fork of
       # erincatto/box2d pinned in `build.zig.zon`; Zig handles the
       # fetch + extraction at build time, no extra system libs needed
