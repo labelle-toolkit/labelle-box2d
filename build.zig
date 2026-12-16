@@ -9,9 +9,6 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    // iOS SDK path — passed by the consumer's build.zig for cross-compilation.
-    const ios_sdk_path = b.option([]const u8, "ios_sdk_path", "iOS SDK path for cross-compilation");
-
     const box2d_dep = b.dependency("box2d_c", .{
         .target = target,
         .optimize = optimize,
@@ -51,22 +48,14 @@ pub fn build(b: *std.Build) void {
     bindings.addIncludePath(box2d_headers);
     mod.addImport("box2d_c", bindings.mod);
 
-    // iOS cross-compilation: add SDK system include paths so box2d C code
-    // and the header translation can find math.h, mach/mach_time.h, etc.
-    if (ios_sdk_path) |sdk| {
-        const include_path = b.graph.cwdRelativePath(b.pathJoin(&.{ sdk, "usr/include" }));
-        box2d_lib.root_module.addSystemIncludePath(include_path);
-        bindings.addSystemIncludePath(include_path);
-    }
-
     // WASM cross-compilation: Zig does not ship libc headers for
     // `wasm32-emscripten`, so the box2d C compile cannot find
     // <math.h>/<stdlib.h>/etc. (35x `'math.h' file not found` in
     // box2d/math_functions.h). Those headers live in emscripten's SDK
     // sysroot. Plumb the sysroot include path into both the box2d C
     // library artifact (where the C sources compile) and the header
-    // translation — mirrors the iOS `ios_sdk_path` block above. Gated strictly on `.emscripten` so
-    // desktop / iOS / Android builds are untouched.
+    // translation. Gated strictly on `.emscripten` so desktop / iOS /
+    // Android builds are untouched.
     if (target.result.os.tag == .emscripten) {
         if (emscriptenSysroot(b)) |sysroot_include| {
             box2d_lib.root_module.addSystemIncludePath(sysroot_include);
@@ -94,9 +83,9 @@ pub fn build(b: *std.Build) void {
     // (35x `'math.h' file not found` in box2d/math_functions.h). Those
     // headers live in the Android NDK sysroot. Plumb the NDK sysroot
     // include paths into both the box2d C library artifact (where the C
-    // sources compile) and the header translation — mirrors the iOS
-    // `ios_sdk_path` and emscripten blocks above, and labelle-bgfx's own
-    // Android sysroot wiring. Gated on the Android ABI so desktop / iOS /
+    // sources compile) and the header translation — mirrors the
+    // emscripten block above and labelle-bgfx's own Android sysroot
+    // wiring. Gated on the Android ABI so desktop / iOS /
     // wasm builds are untouched.
     if (target.result.abi == .android or target.result.abi == .androideabi) {
         const ndk = androidNdk(b, target);
