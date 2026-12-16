@@ -647,14 +647,18 @@ pub const PhysicsTouching = struct {
 pub const JointId = b2.b2JointId;
 
 /// Create a distance joint (spring) between two entities.
-pub fn createDistanceJoint(body_a: *const PhysicsBody, body_b: *const PhysicsBody, opts: struct {
-    length: f32 = 0, // 0 = auto from current positions
-    min_length: f32 = 0,
-    max_length: f32 = 0,
-    stiffness: f32 = 0,
-    damping: f32 = 0,
-    collide_connected: bool = false,
-}) JointId {
+pub fn createDistanceJoint(
+    body_a: *const PhysicsBody,
+    body_b: *const PhysicsBody,
+    opts: struct {
+        length: f32 = 0, // 0 = auto from current positions
+        min_length: f32 = 0,
+        max_length: f32 = 0,
+        stiffness: f32 = 0,
+        damping: f32 = 0,
+        collide_connected: bool = false,
+    },
+) JointId {
     var def = b2.b2DefaultDistanceJointDef();
     def.bodyIdA = body_a._body_id;
     def.bodyIdB = body_b._body_id;
@@ -1297,13 +1301,11 @@ test "FlowNodes block declares the expected verbs" {
     // and exposes a non-`void` `impl` decl with `game: anytype` as
     // its first parameter (RFC-FLOW-VOCABULARY §1).
     const expected_decls = .{
-        "apply_impulse", "apply_force", "apply_torque",
-        "set_velocity", "get_velocity", "get_angular_velocity",
-        "get_position", "set_position",
-        "get_angle",    "set_angle",
-        "get_mass",
-        "ray_cast",     "body_at",
-        "set_gravity",
+        "apply_impulse", "apply_force",  "apply_torque",
+        "set_velocity",  "get_velocity", "get_angular_velocity",
+        "get_position",  "set_position", "get_angle",
+        "set_angle",     "get_mass",     "ray_cast",
+        "body_at",       "set_gravity",
     };
     inline for (expected_decls) |name| {
         if (!@hasDecl(FlowNodes, name)) {
