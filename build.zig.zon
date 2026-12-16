@@ -5,8 +5,8 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .box2d_c = .{
-            .url = "git+https://github.com/labelle-toolkit/box2d.git?ref=v3.1.1-zig#4e0953696a94081344ae12da037c38742dbd326a",
-            .hash = "box2d-3.1.1-crFBkxsKAACFY700RCnH9-kxeQ_jOBFlSKcZFagiCOyT",
+            .url = "git+https://github.com/labelle-toolkit/box2d.git?ref=zig-0.17.1#32404f596ee9d40466b121898fd21e3da8b23e32",
+            .hash = "box2d-3.1.1-crFBkzwKAADFL3jlAD5_JBZuwG5rTF-Gvq9DQyrDOBc9",
         },
         // labelle-core is injected by the assembler's addImport at build time.
         // This declaration allows the package to be fetched remotely and provides
