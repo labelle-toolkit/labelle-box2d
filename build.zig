@@ -7,6 +7,7 @@ const Translator = @import("translate_c").Translator;
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
+    const skip_foreign = b.option(bool, "skip-foreign", "Build but skip running tests for targets this host cannot execute") orelse false;
     const optimize = b.standardOptimizeOption(.{});
 
     const box2d_dep = b.dependency("box2d_c", .{
@@ -111,9 +112,11 @@ pub fn build(b: *std.Build) void {
     const tests = b.addTest(.{ .root_module = mod });
     const test_step = b.step("test", "Run unit tests");
     const run_tests = b.addRunArtifact(tests);
-    // CI cross-compiles the tests for macOS (-Dtarget=*-macos): a binary
-    // this host cannot run is built and checked, then skipped.
-    run_tests.skip_foreign_checks = true;
+    // -Dskip-foreign (CI's macOS cross-compile): a test binary this host
+    // cannot run is built, then its run is skipped. Off by default, so a
+    // foreign -Dtarget without an emulator still fails instead of passing
+    // with no test run.
+    run_tests.skip_foreign_checks = skip_foreign;
     test_step.dependOn(&run_tests.step);
 
     // The emsdk-source decision (which emscripten a wasm build compiles

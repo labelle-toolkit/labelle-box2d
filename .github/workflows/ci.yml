@@ -41,8 +41,8 @@ jobs:
 
   # macOS: a compile-only check on Linux (labelle-toolkit/labelle-assembler#1036).
   # The macOS runner queue cancelled about a quarter of these jobs. Zig
-  # cross-compiles the tests without the Apple SDK; build.zig sets
-  # skip_foreign_checks, so the Darwin test binaries are built, not run.
+  # cross-compiles the tests without the Apple SDK; -Dskip-foreign builds
+  # the Darwin test binaries and skips their runs (--summary all lists them).
   macos-cross:
     name: macOS cross-compile (${{ matrix.target }})
     strategy:
@@ -59,4 +59,4 @@ jobs:
         with:
           version: 0.17.1
       - name: Build tests for ${{ matrix.target }}
-        run: zig build test -Dtarget=${{ matrix.target }}
+        run: zig build test -Dtarget=${{ matrix.target }} -Dskip-foreign --summary all
