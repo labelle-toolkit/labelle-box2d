@@ -10,7 +10,7 @@ jobs:
   build-and-test:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest]
 
     runs-on: ${{ matrix.os }}
     # Cap job runtime so a hung Zig fetch (or any other blocker) cannot
@@ -38,3 +38,25 @@ jobs:
 
       - name: Test
         run: zig build test
+
+  # macOS: a compile-only check on Linux (labelle-toolkit/labelle-assembler#1036).
+  # The macOS runner queue cancelled about a quarter of these jobs. Zig
+  # cross-compiles the tests without the Apple SDK; build.zig sets
+  # skip_foreign_checks, so the Darwin test binaries are built, not run.
+  macos-cross:
+    name: macOS cross-compile (${{ matrix.target }})
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64-macos, x86_64-macos]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+      - name: Build tests for ${{ matrix.target }}
+        run: zig build test -Dtarget=${{ matrix.target }}
