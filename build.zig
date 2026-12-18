@@ -7,6 +7,7 @@ const Translator = @import("translate_c").Translator;
 
 pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
+    const skip_foreign = b.option(bool, "skip-foreign", "Build but skip running tests for targets this host cannot execute") orelse false;
     const optimize = b.standardOptimizeOption(.{});
 
     const box2d_dep = b.dependency("box2d_c", .{
@@ -110,7 +111,13 @@ pub fn build(b: *std.Build) void {
     // Test step — compiles and analyses src/root.zig standalone.
     const tests = b.addTest(.{ .root_module = mod });
     const test_step = b.step("test", "Run unit tests");
-    test_step.dependOn(&b.addRunArtifact(tests).step);
+    const run_tests = b.addRunArtifact(tests);
+    // -Dskip-foreign (CI's macOS cross-compile): a test binary this host
+    // cannot run is built, then its run is skipped. Off by default, so a
+    // foreign -Dtarget without an emulator still fails instead of passing
+    // with no test run.
+    run_tests.skip_foreign_checks = skip_foreign;
+    test_step.dependOn(&run_tests.step);
 
     // The emsdk-source decision (which emscripten a wasm build compiles
     // against) is std-only and pure: run its tests on the host. Only when
