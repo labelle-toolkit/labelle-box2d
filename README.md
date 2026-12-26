@@ -136,8 +136,7 @@ if (g.ecs_backend.getComponent(entity, box2d.PhysicsTouching)) |touching| {
 
 The plugin emits collision/sensor notifications through the engine's
 `PluginEvents` union (RFC-PLUGIN-EVENTS). Subscribe with a hook-handler
-struct on the merged `PluginEvents` union, or consume them from a flow
-via `OnEvent`:
+struct on the merged `PluginEvents` union:
 
 | Event | Payload |
 |-------|---------|
