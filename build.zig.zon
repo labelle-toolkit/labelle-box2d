@@ -12,10 +12,7 @@
         // This declaration allows the package to be fetched remotely and provides
         // a fallback version for standalone builds/tests.
         //
-        // Pinned to the released labelle-core v3.0.0 (Zig 0.17.1 only). It
-        // carries the RFC-FLOW-VOCABULARY phase 1 contracts (`FlowNode`,
-        // `PinSpec`, `PinStyle`, …) that this plugin's `FlowNodes` +
-        // `PinStyles` exports depend on.
+        // Pinned to the released labelle-core v3.0.0 (Zig 0.17.1 only).
         .labelle_core = .{
             .url = "https://github.com/labelle-toolkit/labelle-core/archive/refs/tags/v3.0.0.tar.gz",
             .hash = "labelle_core-3.0.0-OauRcEe0BwC1BFH2V78iHixmFD8WIoyqWA_-DlkjsXIO",
